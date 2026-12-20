@@ -1,0 +1,231 @@
+{
+  "split": {
+    "total_rows": 7043,
+    "train_rows": 5634,
+    "test_rows": 1409,
+    "train_positive": 1495,
+    "test_positive": 374,
+    "train_churn_rate_pct": 26.54,
+    "test_churn_rate_pct": 26.54,
+    "random_state": 42,
+    "test_size": 0.2,
+    "cv_folds": 5
+  },
+  "feature_ablation": {
+    "train_corr_monthly_vs_avg_spend": 0.996298,
+    "train_max_abs_diff_dollars": 19.12,
+    "results": [
+      {
+        "feature_set": "base",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges"
+        ],
+        "model": "LogisticRegression",
+        "cv_roc_auc_mean": 0.84621,
+        "cv_roc_auc_std": 0.0126,
+        "cv_f1_mean": 0.59317,
+        "cv_recall_mean": 0.54448,
+        "logreg_max_abs_coef": 1.2438
+      },
+      {
+        "feature_set": "base",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges"
+        ],
+        "model": "RandomForest",
+        "cv_roc_auc_mean": 0.84617,
+        "cv_roc_auc_std": 0.00911,
+        "cv_f1_mean": 0.58259,
+        "cv_recall_mean": 0.51505
+      },
+      {
+        "feature_set": "base_plus_addon",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges",
+          "num_addon_services"
+        ],
+        "model": "LogisticRegression",
+        "cv_roc_auc_mean": 0.84618,
+        "cv_roc_auc_std": 0.01264,
+        "cv_f1_mean": 0.59287,
+        "cv_recall_mean": 0.54381,
+        "logreg_max_abs_coef": 1.2556
+      },
+      {
+        "feature_set": "base_plus_addon",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges",
+          "num_addon_services"
+        ],
+        "model": "RandomForest",
+        "cv_roc_auc_mean": 0.84494,
+        "cv_roc_auc_std": 0.0095,
+        "cv_f1_mean": 0.57784,
+        "cv_recall_mean": 0.50903
+      },
+      {
+        "feature_set": "base_plus_both",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges",
+          "num_addon_services",
+          "avg_monthly_spend"
+        ],
+        "model": "LogisticRegression",
+        "cv_roc_auc_mean": 0.84569,
+        "cv_roc_auc_std": 0.01258,
+        "cv_f1_mean": 0.59341,
+        "cv_recall_mean": 0.54582,
+        "logreg_max_abs_coef": 1.2595
+      },
+      {
+        "feature_set": "base_plus_both",
+        "numeric_features": [
+          "tenure",
+          "MonthlyCharges",
+          "TotalCharges",
+          "num_addon_services",
+          "avg_monthly_spend"
+        ],
+        "model": "RandomForest",
+        "cv_roc_auc_mean": 0.84587,
+        "cv_roc_auc_std": 0.00962,
+        "cv_f1_mean": 0.57589,
+        "cv_recall_mean": 0.50702
+      }
+    ],
+    "mean_cv_roc_auc_by_set": {
+      "base": 0.84619,
+      "base_plus_addon": 0.84556,
+      "base_plus_both": 0.84578
+    },
+    "mean_cv_f1_by_set": {
+      "base": 0.58788,
+      "base_plus_addon": 0.58536,
+      "base_plus_both": 0.58465
+    },
+    "selected_feature_set": "base",
+    "selected_numeric_features": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "dropped_engineered_features": [
+      "num_addon_services",
+      "avg_monthly_spend"
+    ],
+    "retained_engineered_features": [],
+    "rationale": "Removed both engineered features: `avg_monthly_spend` is redundant (r=0.9963) and `num_addon_services` did not improve mean CV ROC-AUC (0.8456 vs 0.8462)."
+  },
+  "cv_results": [
+    {
+      "model_name": "Random Forest (Balanced)",
+      "family": "Random Forest",
+      "class_weight": "balanced",
+      "best_params": {
+        "max_depth": 10,
+        "min_samples_leaf": 10,
+        "n_estimators": 150
+      },
+      "cv_roc_auc_mean": 0.84808,
+      "cv_roc_auc_std": 0.00938,
+      "cv_train_roc_auc_mean": 0.89788,
+      "cv_f1_mean": 0.63583,
+      "cv_recall_mean": 0.7893,
+      "cv_precision_mean": 0.53263,
+      "cv_accuracy_mean": 0.76003
+    },
+    {
+      "model_name": "Random Forest (Default)",
+      "family": "Random Forest",
+      "class_weight": "default",
+      "best_params": {
+        "max_depth": 6,
+        "min_samples_leaf": 10,
+        "n_estimators": 300
+      },
+      "cv_roc_auc_mean": 0.8477,
+      "cv_roc_auc_std": 0.01019,
+      "cv_train_roc_auc_mean": 0.87028,
+      "cv_f1_mean": 0.55667,
+      "cv_recall_mean": 0.47023,
+      "cv_precision_mean": 0.68367,
+      "cv_accuracy_mean": 0.80121
+    },
+    {
+      "model_name": "Logistic Regression (Default)",
+      "family": "Logistic Regression",
+      "class_weight": "default",
+      "best_params": {
+        "C": 5.0
+      },
+      "cv_roc_auc_mean": 0.84639,
+      "cv_roc_auc_std": 0.0128,
+      "cv_train_roc_auc_mean": 0.84992,
+      "cv_f1_mean": 0.59679,
+      "cv_recall_mean": 0.54916,
+      "cv_precision_mean": 0.65485,
+      "cv_accuracy_mean": 0.80352
+    },
+    {
+      "model_name": "Logistic Regression (Balanced)",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "best_params": {
+        "C": 5.0
+      },
+      "cv_roc_auc_mean": 0.84619,
+      "cv_roc_auc_std": 0.01271,
+      "cv_train_roc_auc_mean": 0.84978,
+      "cv_f1_mean": 0.62879,
+      "cv_recall_mean": 0.80201,
+      "cv_precision_mean": 0.51729,
+      "cv_accuracy_mean": 0.74885
+    },
+    {
+      "model_name": "Decision Tree (Balanced)",
+      "family": "Decision Tree",
+      "class_weight": "balanced",
+      "best_params": {
+        "max_depth": 5,
+        "min_samples_leaf": 10,
+        "min_samples_split": 40
+      },
+      "cv_roc_auc_mean": 0.82981,
+      "cv_roc_auc_std": 0.01426,
+      "cv_train_roc_auc_mean": 0.85408,
+      "cv_f1_mean": 0.61733,
+      "cv_recall_mean": 0.78127,
+      "cv_precision_mean": 0.51091,
+      "cv_accuracy_mean": 0.74317
+    },
+    {
+      "model_name": "Decision Tree (Default)",
+      "family": "Decision Tree",
+      "class_weight": "default",
+      "best_params": {
+        "max_depth": 5,
+        "min_samples_leaf": 40,
+        "min_samples_split": 20
+      },
+      "cv_roc_auc_mean": 0.82935,
+      "cv_roc_auc_std": 0.01081,
+      "cv_train_roc_auc_mean": 0.85368,
+      "cv_f1_mean": 0.55601,
+      "cv_recall_mean": 0.49632,
+      "cv_precision_mean": 0.63843,
+      "cv_accuracy_mean": 0.79074
+    }
+  ],
+  "selected_model_name": "Random Forest (Balanced)",
+  "transformed_feature_count": 40
+}

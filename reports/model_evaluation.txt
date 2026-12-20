@@ -1,0 +1,121 @@
+==============================================================================
+MODEL EVALUATION REPORT — TELCO CUSTOMER CHURN PREDICTION SYSTEM
+==============================================================================
+Dataset split : 5,634 train / 1,409 test (stratified 80/20, seed=42)
+Positive class: Churn = 'Yes' (1) — customer discontinued service
+Test churn    : 374 / 1,409 (26.54%)
+Naive baseline: Always predict 'No' -> Accuracy=0.7346, Recall=0.0000, ROC-AUC=0.5000
+
+------------------------------------------------------------------------------
+1. FEATURE ABLATION STUDY (5-FOLD STRATIFIED CV ON TRAINING SET ONLY)
+------------------------------------------------------------------------------
+Train corr(MonthlyCharges, avg_monthly_spend) = 0.996298
+Selected feature set: base
+Retained engineered : []
+Dropped engineered  : ['num_addon_services', 'avg_monthly_spend']
+Decision rationale  : Removed both engineered features: `avg_monthly_spend` is redundant (r=0.9963) and `num_addon_services` did not improve mean CV ROC-AUC (0.8456 vs 0.8462).
+
+  base             | LogisticRegression | CV AUC=0.8462 +/- 0.0126 | CV F1=0.5932 | CV Rec=0.5445
+  base             | RandomForest       | CV AUC=0.8462 +/- 0.0091 | CV F1=0.5826 | CV Rec=0.5151
+  base_plus_addon  | LogisticRegression | CV AUC=0.8462 +/- 0.0126 | CV F1=0.5929 | CV Rec=0.5438
+  base_plus_addon  | RandomForest       | CV AUC=0.8449 +/- 0.0095 | CV F1=0.5778 | CV Rec=0.5090
+  base_plus_both   | LogisticRegression | CV AUC=0.8457 +/- 0.0126 | CV F1=0.5934 | CV Rec=0.5458
+  base_plus_both   | RandomForest       | CV AUC=0.8459 +/- 0.0096 | CV F1=0.5759 | CV Rec=0.5070
+
+------------------------------------------------------------------------------
+2. MODEL COMPARISON (CV ON TRAIN + UNTOUCHED HOLDOUT TEST SET, THRESHOLD=0.50)
+------------------------------------------------------------------------------
+Model                            CV AUC  TestAUC    Acc   Prec    Rec     F1  AUC Gap
+Logistic Regression (Default)    0.8464   0.8415 0.8055 0.6572 0.5588 0.6040  +0.0080
+Logistic Regression (Balanced)   0.8462   0.8411 0.7395 0.5060 0.7834 0.6149  +0.0083
+Decision Tree (Default)          0.8294   0.8266 0.7956 0.6405 0.5241 0.5765  +0.0253
+Decision Tree (Balanced)         0.8298   0.8319 0.7551 0.5270 0.7567 0.6213  +0.0198
+Random Forest (Default)          0.8477   0.8425 0.7999 0.6797 0.4652 0.5524  +0.0250
+Random Forest (Balanced)         0.8481   0.8434 0.7566 0.5273 0.7995 0.6355  +0.0530
+
+------------------------------------------------------------------------------
+3. SELECTED FINAL MODEL: Random Forest (Balanced)
+------------------------------------------------------------------------------
+Selection rule : Highest 5-fold stratified CV ROC-AUC on X_train (tie-breaker: CV F1)
+Best params    : {'max_depth': 10, 'min_samples_leaf': 10, 'n_estimators': 150}
+Test metrics   : Accuracy=0.7566 | Precision=0.5273 | Recall=0.7995 | F1=0.6355 | ROC-AUC=0.8434 | PR-AUC=0.6499
+Overfitting gap: ROC-AUC +0.0530 | F1 +0.0485 | Accuracy +0.0338
+
+Confusion Matrix (Holdout Test Set, n=1,409):
+                    Pred: No     Pred: Yes
+  Actual: No   ->  TN=  767      FP=  268
+  Actual: Yes  ->  FN=   75      TP=  299
+
+Business Meaning of Errors:
+  - False Positives (FP=268): Predicted to churn, but would actually stay.
+    Cost: Wasted retention incentive / outreach effort, though minor customer friction.
+  - False Negatives (FN=75): Actually churned, but missed by the model.
+    Cost: Lost recurring subscription revenue + higher replacement acquisition cost.
+    In telecom retention, missing a true churner (FN) is usually MORE costly than
+    a modest outreach to a loyal customer (FP), which is why evaluating Recall, F1,
+    and decision thresholds matters alongside ROC-AUC.
+
+------------------------------------------------------------------------------
+4. DECISION THRESHOLD TRADE-OFF (DIAGNOSTIC — SELECTED MODEL)
+------------------------------------------------------------------------------
+Thresh    Prec     Rec      F1     Acc    FP    FN  Flagged%
+  0.25  0.4055  0.9412  0.5668  0.6182   516    22     61.6%
+  0.30  0.4279  0.9118  0.5824  0.6529   456    33     56.6%
+  0.35  0.4533  0.8824  0.5989  0.6863   398    44     51.7%
+  0.40  0.4790  0.8556  0.6142  0.7147   348    54     47.4%
+  0.45  0.5000  0.8235  0.6222  0.7346   308    66     43.7%
+  0.50  0.5273  0.7995  0.6355  0.7566   268    75     40.2%
+  0.55  0.5571  0.7567  0.6417  0.7757   225    91     36.0%
+  0.60  0.5718  0.6711  0.6175  0.7793   188   123     31.2%
+  0.65  0.6081  0.6016  0.6048  0.7913   145   149     26.3%
+
+------------------------------------------------------------------------------
+5. TOP 10 FEATURES (PERMUTATION IMPORTANCE ON TEST ROC-AUC)
+------------------------------------------------------------------------------
+   1. Contract               mean_drop=+0.06285 (+/- 0.00659)
+   2. tenure                 mean_drop=+0.02645 (+/- 0.00304)
+   3. TotalCharges           mean_drop=+0.01464 (+/- 0.00190)
+   4. InternetService        mean_drop=+0.01432 (+/- 0.00408)
+   5. OnlineSecurity         mean_drop=+0.00707 (+/- 0.00209)
+   6. TechSupport            mean_drop=+0.00325 (+/- 0.00148)
+   7. PaymentMethod          mean_drop=+0.00258 (+/- 0.00136)
+   8. MonthlyCharges         mean_drop=+0.00161 (+/- 0.00232)
+   9. StreamingMovies        mean_drop=+0.00133 (+/- 0.00114)
+  10. PaperlessBilling       mean_drop=+0.00117 (+/- 0.00087)
+
+------------------------------------------------------------------------------
+6. FAIRNESS & SEGMENT ERROR-RATE SUMMARY (TEST SET, THRESHOLD=0.50)
+------------------------------------------------------------------------------
+Attribute        Group                         n  Churn%    Rec   Prec    FPR     AUC
+gender           Female                      687   28.1%  0.782  0.561  0.239  0.8465
+gender           Male                        722   25.1%  0.818  0.497  0.277  0.8413
+SeniorCitizen    No                         1187   23.2%  0.764  0.499  0.233  0.8452
+SeniorCitizen    Yes                         222   44.1%  0.898  0.611  0.452  0.7797
+Partner          No                          736   33.7%  0.863  0.543  0.369  0.8233
+Partner          Yes                         673   18.7%  0.675  0.491  0.161  0.8486
+Dependents       No                          978   31.0%  0.835  0.529  0.333  0.8295
+Dependents       Yes                         431   16.5%  0.648  0.517  0.119  0.8471
+Contract         Month-to-month              773   42.6%  0.894  0.532  0.583  0.7493
+Contract         One year                    300   12.0%  0.139  0.357  0.034  0.7388
+Contract         Two year                    336    2.7%  0.000  0.000  0.000  0.7567
+InternetService  DSL                         484   20.0%  0.691  0.500  0.173  0.8212
+InternetService  Fiber optic                 613   41.1%  0.881  0.547  0.510  0.7816
+InternetService  No                          312    8.0%  0.400  0.370  0.059  0.8809
+PaymentMethod    Bank transfer (automatic)   300   19.0%  0.632  0.581  0.107  0.8623
+PaymentMethod    Credit card (automatic)     309   16.5%  0.647  0.492  0.132  0.8540
+PaymentMethod    Electronic check            474   43.5%  0.903  0.559  0.548  0.7803
+PaymentMethod    Mailed check                326   18.4%  0.733  0.419  0.229  0.8222
+
+------------------------------------------------------------------------------
+7. LIMITATIONS & CONSTRAINTS
+------------------------------------------------------------------------------
+  - Fictional sample dataset (7,043 records): no timestamp/cohort date, so
+    random stratified split cannot test temporal drift over future months.
+  - Missing unobserved drivers: customer complaints, outage history, competitor
+    offers, promotional discounts, and household income are not available.
+  - Correlation != causation: feature importance reflects predictive signal,
+    not proven causal levers. Retention actions require A/B testing & human review.
+  - Demographic disparity: groups with higher base churn (e.g., SeniorCitizen=Yes)
+    experience higher Recall & higher FPR at a fixed threshold. Monitor fairness
+    if outreach carries negative side effects (e.g., annoying messages).
+==============================================================================

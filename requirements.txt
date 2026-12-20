@@ -1,0 +1,17 @@
+# Core Data Science
+pandas>=2.2.0
+numpy>=2.0.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
+
+# Machine Learning & Serialization
+scikit-learn>=1.5.0
+joblib>=1.4.0
+
+# Interactive Web App
+streamlit>=1.40.0
+
+# Notebooks & Reproducible Execution
+jupyter>=1.1.0
+ipykernel>=6.29.0
+nbconvert>=7.16.0

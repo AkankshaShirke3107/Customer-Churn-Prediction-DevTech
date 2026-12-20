@@ -1,0 +1,106 @@
+{
+  "raw_audit": {
+    "rows": 7043,
+    "columns": 21,
+    "null_counts": {},
+    "blank_counts": {
+      "TotalCharges": 11
+    },
+    "exact_duplicates": 0,
+    "duplicate_ids": 0,
+    "target_distribution": {
+      "No": {
+        "count": 5174,
+        "pct": 73.46
+      },
+      "Yes": {
+        "count": 1869,
+        "pct": 26.54
+      }
+    },
+    "numeric_summary": {
+      "SeniorCitizen": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 1.0,
+        "negative_values": 0,
+        "iqr_outliers": 1142
+      },
+      "tenure": {
+        "min": 0.0,
+        "median": 29.0,
+        "max": 72.0,
+        "negative_values": 0,
+        "iqr_outliers": 0
+      },
+      "MonthlyCharges": {
+        "min": 18.25,
+        "median": 70.35,
+        "max": 118.75,
+        "negative_values": 0,
+        "iqr_outliers": 0
+      }
+    }
+  },
+  "cleaning_log": {
+    "exact_duplicates_removed": 0,
+    "duplicate_ids_removed": 0,
+    "total_charges_coerced_to_nan": 11,
+    "missing_total_charges_tenure_values": {
+      "0": 11
+    },
+    "total_charges_filled_zero_for_tenure_0": 11,
+    "total_charges_filled_formula_other": 0,
+    "senior_citizen_mapped": "0 -> 'No', 1 -> 'Yes'",
+    "service_subcategories_policy": "Preserved 'No internet service' and 'No phone service' as valid categories.",
+    "dropped_columns": [
+      "customerID"
+    ],
+    "distinct_customers_with_identical_profiles_kept": 22,
+    "final_shape": [
+      7043,
+      20
+    ]
+  },
+  "clean_audit": {
+    "rows": 7043,
+    "columns": 20,
+    "null_counts": {},
+    "blank_counts": {},
+    "exact_duplicates": 22,
+    "duplicate_ids": 0,
+    "target_distribution": {
+      "No": {
+        "count": 5174,
+        "pct": 73.46
+      },
+      "Yes": {
+        "count": 1869,
+        "pct": 26.54
+      }
+    },
+    "numeric_summary": {
+      "tenure": {
+        "min": 0.0,
+        "median": 29.0,
+        "max": 72.0,
+        "negative_values": 0,
+        "iqr_outliers": 0
+      },
+      "MonthlyCharges": {
+        "min": 18.25,
+        "median": 70.35,
+        "max": 118.75,
+        "negative_values": 0,
+        "iqr_outliers": 0
+      },
+      "TotalCharges": {
+        "min": 0.0,
+        "median": 1394.55,
+        "max": 8684.8,
+        "negative_values": 0,
+        "iqr_outliers": 0
+      }
+    }
+  }
+}
